@@ -1,0 +1,10 @@
+# Self-hosted LiveKit. Keys come from the LIVEKIT_KEYS environment variable.
+port: 7880
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  use_external_ip: false   # set true on a public server
+room:
+  auto_create: false       # only the app can open rooms, so ended streams cannot be reopened
+logging:
+  level: info

@@ -1,0 +1,21 @@
+{
+  "name": "afterglow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Live cam platform: streaming, chat, tipping, broadcaster verification, moderation",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "DEMO_PAYMENTS=1 node --env-file-if-exists=.env --watch server.js",
+    "make-admin": "node --env-file-if-exists=.env make-admin.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.0.0",
+    "livekit-client": "^2.26.3",
+    "livekit-server-sdk": "^2.21.0",
+    "ws": "^8.18.0"
+  }
+}

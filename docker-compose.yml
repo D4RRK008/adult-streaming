@@ -1,0 +1,10 @@
+# Media server only. Run the app itself with npm.
+services:
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    command: --config /etc/livekit.yaml --node-ip ${LIVEKIT_NODE_IP:-127.0.0.1}
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:?set in .env}: ${LIVEKIT_API_SECRET:?set in .env}"
+    ports: ["7880:7880", "7881:7881", "7882:7882/udp"]
+    volumes: ["./livekit.yaml:/etc/livekit.yaml:ro"]
+    restart: unless-stopped
