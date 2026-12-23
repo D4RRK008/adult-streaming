@@ -46,6 +46,11 @@ function userFrom(req) {
 // Replace the cookie check with your age-assurance provider's signed result.
 const ageOk = req => cookies(req).age_ok === '1';
 
+// Some hosts put the visitor's address in their own header. Only set CLIENT_IP_HEADER
+// when the host always overwrites it, otherwise visitors can dodge rate limits.
+const IP_HEADER = process.env.CLIENT_IP_HEADER;
+const clientIp = req => (IP_HEADER && req.get(IP_HEADER)) || req.ip;
+
 const hits = new Map();
 function limited(key, max, ms) {
   const now = Date.now();
@@ -113,7 +118,7 @@ app.get('/api/me', (req, res) => {
   });
 });
 app.post('/api/register', async (req, res) => {
-  if (limited('reg' + req.ip, 10, 36e5)) throw new Bad('Too many attempts, try later', 429);
+  if (limited('reg' + clientIp(req), 10, 36e5)) throw new Bad('Too many attempts, try later', 429);
   const { name, password, dob } = req.body || {};
   if (!/^[A-Za-z0-9_]{3,20}$/.test(name || '')) throw new Bad('Username: 3–20 letters, numbers or _');
   if (typeof password !== 'string' || password.length < 10 || password.length > 200) throw new Bad('Password: at least 10 characters');
@@ -128,7 +133,7 @@ app.post('/api/register', async (req, res) => {
 });
 app.post('/api/login', async (req, res) => {
   const name = text(req.body?.name, 20), password = text(req.body?.password, 200);
-  if (limited('login' + req.ip, 20, 9e5) || limited('login' + name.toLowerCase(), 10, 9e5)) throw new Bad('Too many attempts, try later', 429);
+  if (limited('login' + clientIp(req), 20, 9e5) || limited('login' + name.toLowerCase(), 10, 9e5)) throw new Bad('Too many attempts, try later', 429);
   const u = get('SELECT * FROM users WHERE name=?', name);
   const [salt, want] = (u?.pass || '00:' + '00'.repeat(64)).split(':');
   const given = await scrypt(typeof req.body?.password === 'string' ? req.body.password.slice(0, 200) : password, Buffer.from(salt, 'hex'), 64);
@@ -157,7 +162,7 @@ app.post('/api/follow', auth, (req, res) => {
   res.json({ following: !removed });
 });
 app.post('/api/report', adult, (req, res) => {
-  if (limited('report' + req.ip, 10, 36e5)) throw new Bad('Too many reports, try later', 429);
+  if (limited('report' + clientIp(req), 10, 36e5)) throw new Bad('Too many reports, try later', 429);
   const reason = req.body?.reason;
   if (!REASONS.includes(reason)) throw new Bad('Choose a reason');
   const target = get('SELECT name FROM users WHERE name=?', text(req.body.room, 20));

@@ -1,0 +1,29 @@
+# Render Blueprint: the web app only. LiveKit needs UDP, which Render does not offer,
+# so host it elsewhere and enter its details when Render asks for them.
+services:
+  - type: web
+    name: afterglow
+    runtime: node
+    plan: starter            # paid: the free plan cannot keep a disk
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/me
+    disk:                    # holds the SQLite database (accounts, balances, reports)
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: DB_PATH
+        value: /var/data/afterglow.db
+      - key: CLIENT_IP_HEADER   # set by Render's edge, so visitors cannot fake it
+        value: cf-connecting-ip
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false

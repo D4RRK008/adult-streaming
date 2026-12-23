@@ -38,11 +38,19 @@ If you use a hosted provider instead, check first that its terms allow adult con
 | Name | Purpose |
 |---|---|
 | `NODE_ENV=production` | Secure cookies (HTTPS required); demo tokens forced off |
+| `CLIENT_IP_HEADER` | Header holding the visitor's IP, if your host sets one (`cf-connecting-ip` on Render) |
 | `TRUST_PROXY=1` | Set when behind one reverse proxy, so rate limits see real IPs |
 | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Media server. Unset means peer to peer |
 | `LIVEKIT_API_URL` | Optional private address the app uses to reach LiveKit |
 | `TURN_URL`, `TURN_SECRET` | coturn server for peer-to-peer mode only. When set, all video is relayed |
 | `STUN_URL`, `PORT`, `DB_PATH`, `MAX_VIEWERS` | Optional; viewers per room default to 1000 with LiveKit, 25 without |
+
+## Deploy on Render
+
+`render.yaml` defines the web app and its database disk. In Render: **New > Blueprint**, pick this
+repo and branch, and enter the LiveKit values. Then open the service's **Shell** and run
+`npm run make-admin -- <username>`. LiveKit itself must run elsewhere because it needs UDP.
+Check that each host's terms allow adult content.
 
 ## Before a public launch
 
